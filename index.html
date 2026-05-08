@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Enrollment Form using JsonPowerDB</title>
+
+    <!-- Bootstrap 5 CDN -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <main class="min-vh-100 d-flex align-items-center justify-content-center py-4">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-12 col-md-10 col-lg-7 col-xl-6">
+            <div class="card app-card border-0">
+              <!-- Loading overlay (shown during JPDB requests) -->
+              <div
+                id="loadingOverlay"
+                class="loading-overlay d-none"
+                aria-live="polite"
+                aria-busy="true"
+              >
+                <div class="text-center">
+                  <div class="spinner-border text-primary" role="status" aria-label="Loading"></div>
+                  <div id="loadingText" class="mt-2 fw-semibold">Please wait...</div>
+                  <div class="text-muted small mt-1">Working with JsonPowerDB</div>
+                </div>
+              </div>
+
+              <div class="card-header app-card-header text-center">
+                <h1 class="h5 mb-0">Student Enrollment Form using JsonPowerDB</h1>
+              </div>
+
+              <div class="card-body p-4 p-md-4">
+                <!-- Alerts are injected here -->
+                <div id="alertBox" class="mb-3"></div>
+
+                  <p class="small text-muted mb-3">
+                    To update an existing student, click <span class="fw-semibold">Search</span>, enter
+                    the Roll-No, load the record, then edit and click <span class="fw-semibold">Update</span>.
+                  </p>
+
+                <form id="studentForm" class="row g-3" autocomplete="off" novalidate>
+                  <div class="col-12 col-md-6">
+                    <label for="rollNo" class="form-label">Roll-No (Primary Key)</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="rollNo"
+                      placeholder="e.g. 101"
+                      inputmode="numeric"
+                      min="1"
+                      step="1"
+                    />
+                    <div class="form-text">Only numbers are allowed.</div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label for="fullName" class="form-label">Full-Name</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="fullName"
+                      placeholder="Enter student's full name"
+                    />
+                  </div>
+
+                  <div class="col-12 col-md-4">
+                    <label for="stuClass" class="form-label">Class</label>
+                    <input type="text" class="form-control" id="stuClass" placeholder="e.g. 10-A" />
+                  </div>
+
+                  <div class="col-12 col-md-4">
+                    <label for="birthDate" class="form-label">Birth-Date</label>
+                    <input type="date" class="form-control" id="birthDate" />
+                  </div>
+
+                  <div class="col-12 col-md-4">
+                    <label for="enrollDate" class="form-label">Enrollment-Date</label>
+                    <input type="date" class="form-control" id="enrollDate" />
+                  </div>
+
+                    <div class="col-12">
+                      <label for="address" class="form-label">Address</label>
+                      <textarea
+                        class="form-control"
+                        id="address"
+                        rows="3"
+                        placeholder="Enter full address"
+                      ></textarea>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="d-flex flex-column flex-sm-row gap-2 justify-content-end pt-2">
+                        <button id="btnSave" type="button" class="btn btn-primary px-4">
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-dark px-4"
+                          data-bs-toggle="modal"
+                          data-bs-target="#updateSearchModal"
+                        >
+                          Search
+                        </button>
+                        <button id="btnUpdate" type="button" class="btn btn-warning px-4 text-dark">
+                          Update
+                        </button>
+                        <button id="btnReset" type="button" class="btn btn-outline-secondary px-4">
+                          Reset
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+    <!-- Update Workflow: Search Student Modal -->
+    <div
+      class="modal fade"
+      id="updateSearchModal"
+      tabindex="-1"
+      aria-labelledby="updateSearchModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="updateSearchModalLabel">Search Student (Update)</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="small text-muted mb-3">
+              Enter <span class="fw-semibold">Roll-No</span> and click <span class="fw-semibold">Search</span> to load
+              the student record into the form for updating.
+            </div>
+
+            <!-- Search alerts are injected here -->
+            <div id="searchAlertBox" class="mb-3"></div>
+
+            <div class="row g-2 align-items-end">
+              <div class="col-12 col-md-8">
+                <label for="searchRollNo" class="form-label mb-1">Roll-No</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="searchRollNo"
+                  placeholder="e.g. 101"
+                  inputmode="numeric"
+                  min="1"
+                  step="1"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <button id="btnSearch" type="button" class="btn btn-dark w-100">Search</button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- jQuery CDN -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <!-- JPDB commons library (required for createPUTRequest / createGET_BY_KEYRequest / createUPDATERecordRequest) -->
+    <script src="https://login2explore.com/jpdb/resources/js/0.0.4/jpdb-commons.js"></script>
+
+    <!-- Bootstrap JS (optional; used for dismissible alerts styling) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="script.js"></script>
+  </body>
+</html>
